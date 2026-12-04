@@ -96,7 +96,7 @@ export default async function Home() {
                   </div>
                   <div className="stack" style={{ padding: 24, flex: 1, display: "flex", flexDirection: "column" }}>
                     <div className="row between"><span className="tiny muted num">0{i + 1}</span></div>
-                    <h3 className="serif" style={{ fontSize: 34, lineHeight: 1 }}>{p.t}</h3>
+                    <h3 className="serif" style={{ fontSize: "clamp(24px,2.6vw,34px)", lineHeight: 1 }}>{p.t}</h3>
                     <p className="muted small" style={{ flex: 1 }}>{p.d}</p>
                     <span className="row small" style={{ gap: 6, fontWeight: 600, color: "var(--pomme)" }}>{p.cta} <ArrowRight size={14} /></span>
                   </div>
