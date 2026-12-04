@@ -13,11 +13,12 @@ export const hasDb = () => !!sql;
 export type Settings = {
   whatsapp: string; phone: string; email: string; address: string; hours: string;
   feeLome: number; feeGrand: number; freeFrom: number; announcement: string; giftWrap: number; engraving: number;
+  studioGallery: string[];
 };
 export const DEFAULT_SETTINGS: Settings = {
   whatsapp: "", phone: "", email: "", address: "Lomé, Togo", hours: "Lun–Sam, 9 h – 19 h",
   feeLome: 1500, feeGrand: 2500, freeFrom: 300000, announcement: "Livraison offerte à Lomé dès 300 000 FCFA d'achat",
-  giftWrap: 3500, engraving: 7500,
+  giftWrap: 3500, engraving: 7500, studioGallery: [],
 };
 
 export type Store = { id: string; name: string; area: string; tagline: string; phone?: string; verified: boolean; image?: string; since?: number };

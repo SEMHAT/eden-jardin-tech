@@ -18,7 +18,7 @@ type Store = { id: string; name: string; area: string; tagline: string; phone?: 
 export type Data = {
   db: string; orders: Order[]; rsvps: { event: string; name: string; phone: string; guests: number; created_at: string }[]; vendors: Vendor[];
   newsletter: { contact: string; created_at: string }[]; products: Product[]; events: EdenEvent[]; articles: (Article & { created_at: string })[]; stores: Store[];
-  settings: Record<string, string | number>;
+  settings: Record<string, unknown>;
 };
 const SECTIONS = [
   { id: "dash", label: "Tableau de bord", I: ChartPieSlice }, { id: "orders", label: "Commandes", I: Receipt }, { id: "products", label: "Produits", I: Package },

@@ -7,7 +7,8 @@ export async function POST(req: Request) {
   const cur = await getSettings();
   await saveSettings({ ...cur, whatsapp: clean(b.whatsapp, 20).replace(/\D/g, ""), phone: clean(b.phone, 30), email: clean(b.email, 80), address: clean(b.address, 160), hours: clean(b.hours, 80),
     feeLome: num(b.feeLome, 0, 100000), feeGrand: num(b.feeGrand, 0, 100000), freeFrom: num(b.freeFrom, 0, 100000000), announcement: clean(b.announcement, 140),
-    giftWrap: num(b.giftWrap, 0, 100000), engraving: num(b.engraving, 0, 100000) });
+    giftWrap: num(b.giftWrap, 0, 100000), engraving: num(b.engraving, 0, 100000),
+    studioGallery: (Array.isArray(b.studioGallery) ? b.studioGallery : []).map((x: unknown) => clean(x, 300)).filter(Boolean).slice(0, 12) });
   revalidatePath("/", "layout");
   return ok({ ok: true });
 }
