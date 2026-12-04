@@ -1,7 +1,9 @@
 import { db, mem } from "@/lib/db";
-import { ok, bad, guard } from "@/lib/api";
+import { ok, bad } from "@/lib/api";
+import { getSession } from "@/lib/auth";
 export async function POST(req: Request) {
-  const g = await guard(); if (g) return g;
+  const se = await getSession();
+  if (!se || (se.kind === "user" && !["admin", "fournisseur"].includes(se.role))) return bad("Non autorisé", 401);
   const form = await req.formData().catch(() => null);
   const f = form?.get("file");
   if (!f || typeof f === "string") return bad("Fichier manquant");

@@ -195,3 +195,4 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--pomme); width:
 .pcard .price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 .pcard .old { margin-left: 0; }
 @media (max-width: 640px) { .pcard .name { font-size: 15px; } .pcard .price { font-size: 14px; } }
+.card.dark { background: var(--encre); color: var(--papier); border-color: var(--encre); }

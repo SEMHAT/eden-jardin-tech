@@ -2,13 +2,32 @@ import "server-only";
 import { db, mem, DEFAULT_SETTINGS, Settings, Store } from "./db";
 import { Product } from "./catalog";
 import { Article, EdenEvent } from "./content";
+import { getOffers, sellPrice, Offer } from "./supply";
 
 const safe = async <T,>(fn: () => Promise<T>, fallback: () => T): Promise<T> => {
   try { const s = await db(); if (!s) return fallback(); return await fn(); } catch (e) { console.error("[data]", e); return fallback(); }
 };
 
 // ---------- Produits ----------
-export async function getProducts(opts: { all?: boolean } = {}): Promise<Product[]> {
+// Applique les offres fournisseurs : prix de vente calculé (meilleur prix d'achat + marge) et stock cumulé.
+export function priceWithOffers(list: Product[], offers: Offer[], defaultMargin: number, roundTo: number): Product[] {
+  return list.map((p) => {
+    const mine = offers.filter((o) => o.product_id === p.id && o.stock > 0);
+    if (!mine.length) return p;
+    const best = Math.min(...mine.map((o) => o.cost));
+    const price = p.pricing === "manuel" ? p.price : sellPrice(best, p.margin ?? defaultMargin, roundTo);
+    return { ...p, price, stock: p.stock + mine.reduce((t, o) => t + o.stock, 0) };
+  });
+}
+
+export async function getProducts(opts: { all?: boolean; raw?: boolean } = {}): Promise<Product[]> {
+  const base = await getProductsRaw(opts);
+  if (opts.raw) return base;
+  const [offers, st] = await Promise.all([getOffers().catch(() => []), getSettings()]);
+  return priceWithOffers(base, offers, st.defaultMargin ?? 15, st.roundTo ?? 500);
+}
+
+async function getProductsRaw(opts: { all?: boolean } = {}): Promise<Product[]> {
   return safe(async () => {
     const s = (await db())!;
     const rows = (await s`SELECT data, stock FROM catalog ORDER BY sort, updated_at`) as { data: Product; stock: number }[];

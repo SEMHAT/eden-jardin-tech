@@ -9,6 +9,7 @@ const FIELDS: [string, string, string?][] = [
   ["announcement", "Bandeau d'annonce en haut du site", "Laissez vide pour le masquer"],
   ["feeLome", "Frais de livraison Lomé (FCFA)"], ["feeGrand", "Frais de livraison Grand Lomé (FCFA)"], ["freeFrom", "Livraison offerte à Lomé dès (FCFA)"],
   ["giftWrap", "Prix de l'écrin cadeau (FCFA)"], ["engraving", "Prix de la gravure (FCFA)"],
+  ["defaultMargin", "Marge par défaut (%)", "Appliquée au prix fournisseur ; modifiable produit par produit"], ["roundTo", "Arrondi des prix de vente (FCFA)", "1, 100, 500, 1000 ou 5000"],
 ];
 export default function SettingsForm({ initial, onSaved }: { initial: Record<string, unknown>; onSaved: () => void }) {
   const [v, setV] = useState(initial); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);

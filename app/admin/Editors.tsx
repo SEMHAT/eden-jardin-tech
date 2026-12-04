@@ -66,3 +66,22 @@ export function StoreEditor({ s, onClose, onSaved }: { s: { id: string; name: st
     </Drawer>
   );
 }
+
+export function SupplierEditor({ s, onClose, onSaved }: { s: { id: string; name: string; phone: string; area: string; address: string; contact: string; notes: string; active: boolean } | null; onClose: () => void; onSaved: () => void }) {
+  const [x, setX] = useState(s ?? { id: "", name: "", phone: "", area: "", address: "", contact: "", notes: "", active: true });
+  const { err, busy, save } = useSave("/api/admin/suppliers", onSaved);
+  return (
+    <Drawer title={s ? `Fournisseur : ${s.name}` : "Nouveau fournisseur"} onClose={onClose} footer={<Footer err={err} busy={busy} onClose={onClose} onSave={() => save(x)} ok={!!x.name} />}>
+      <p className="small muted">Ces informations restent internes : seuls L&rsquo;Eden et les livreurs (adresse de retrait) les voient.</p>
+      <div className="grid g2">
+        <div className="field"><label>Nom du fournisseur</label><input className="input" value={x.name} onChange={(e) => setX({ ...x, name: e.target.value })} /></div>
+        <div className="field"><label>Contact</label><input className="input" value={x.contact} onChange={(e) => setX({ ...x, contact: e.target.value })} /></div>
+        <div className="field"><label>Téléphone</label><input className="input" value={x.phone} onChange={(e) => setX({ ...x, phone: e.target.value })} /></div>
+        <div className="field"><label>Quartier</label><input className="input" value={x.area} onChange={(e) => setX({ ...x, area: e.target.value })} /></div>
+      </div>
+      <div className="field"><label>Adresse de retrait (pour les livreurs)</label><input className="input" value={x.address} onChange={(e) => setX({ ...x, address: e.target.value })} placeholder="Grand Marché, boutique 12, à côté de…" /></div>
+      <div className="field"><label>Notes internes (délais, conditions, garantie)</label><textarea className="textarea" rows={4} value={x.notes} onChange={(e) => setX({ ...x, notes: e.target.value })} /></div>
+      <Toggle checked={x.active} onChange={(v) => setX({ ...x, active: v })} label="Fournisseur actif" />
+    </Drawer>
+  );
+}

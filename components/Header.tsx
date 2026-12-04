@@ -31,7 +31,7 @@ export default function Header({ announcement }: { announcement?: string }) {
   }, []);
   useEffect(() => setOpen(false), [path]);
   useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; }, [open]);
-  if (path.startsWith("/admin")) return null;
+  if (path.startsWith("/admin") || path.startsWith("/espace")) return null;
   return (
     <>
       <a href="#main" className="skip">Aller au contenu</a>

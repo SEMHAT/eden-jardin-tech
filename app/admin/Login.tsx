@@ -17,9 +17,10 @@ export default function Login() {
           <div className="row" style={{ gap: 10 }}><Mark size={40} /><span className="serif" style={{ fontSize: 28 }}>L&rsquo;Eden</span></div>
           <h1 className="h2" style={{ fontSize: 40 }}>Espace équipe</h1>
           <p className="muted small">Commandes, catalogue, vendeurs, évènements, articles et réglages de la boutique.</p>
-          <div className="field"><label htmlFor="k">Clé d&rsquo;accès</label><input id="k" type="password" autoComplete="current-password" className="input" value={key} onChange={(e) => setKey(e.target.value)} /></div>
+          <div className="field"><label htmlFor="k">Clé propriétaire</label><input id="k" type="password" autoComplete="current-password" className="input" value={key} onChange={(e) => setKey(e.target.value)} /></div>
           {err && <p className="err">{err}</p>}
-          <button className="btn rouge block" disabled={busy || !key}><LockSimple size={18} />Se connecter</button>
+          <button className="btn rouge block" disabled={busy || !key}><LockSimple size={18} />Se connecter avec la clé</button>
+          <a href="/connexion" className="btn ghost block">Se connecter avec un compte e-mail</a>
         </form>
       </div>
       <div className="dark login-side" style={{ display: "grid", placeItems: "center", padding: 40 }}><img src="/ill/control-panel.svg" alt="" style={{ maxWidth: 460, width: "100%" }} /></div>

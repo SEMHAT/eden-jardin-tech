@@ -9,7 +9,7 @@ type S = { whatsapp: string; email: string; address: string; hours: string; phon
 export default function Footer({ s }: { s: S }) {
   const path = usePathname();
   const [v, setV] = useState(""); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
-  if (path.startsWith("/admin")) return null;
+  if (path.startsWith("/admin") || path.startsWith("/espace")) return null;
   const sub = async (e: React.FormEvent) => {
     e.preventDefault();
     const r = await fetch("/api/newsletter", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ contact: v }) });
@@ -31,7 +31,7 @@ export default function Footer({ s }: { s: S }) {
             {msg && <p className={msg.ok ? "okmsg" : "err"} style={{ color: msg.ok ? "#9fd3b1" : "#ff9a8f" }}>{msg.t}</p>}
           </div>
           <div><h4>Acheter</h4><ul><li><Link href="/shop">Shop</Link></li><li><Link href="/find">Find your Phone</Link></li><li><Link href="/match">Match your device</Link></li><li><Link href="/cadeaux">Gift Ideas</Link></li></ul></div>
-          <div><h4>L&rsquo;Eden</h4><ul><li><Link href="/studio">Studio</Link></li><li><Link href="/stores">Vendre sur L&rsquo;Eden</Link></li><li><Link href="/media">Eden Média</Link></li><li><Link href="/events">Eden Events</Link></li><li><Link href="/marque">La marque</Link></li></ul></div>
+          <div><h4>L&rsquo;Eden</h4><ul><li><Link href="/studio">Studio</Link></li><li><Link href="/acces?role=fournisseur">Devenir fournisseur</Link></li><li><Link href="/connexion">Espace partenaires</Link></li><li><Link href="/media">Eden Média</Link></li><li><Link href="/events">Eden Events</Link></li><li><Link href="/marque">La marque</Link></li></ul></div>
           <div><h4>Contact</h4><ul className="small">
             {s.whatsapp && <li><a className="row" style={{ gap: 8 }} href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noopener noreferrer"><WhatsappLogo size={18} />WhatsApp</a></li>}
             {s.email && <li><a className="row" style={{ gap: 8 }} href={`mailto:${s.email}`}><EnvelopeSimple size={18} />{s.email}</a></li>}

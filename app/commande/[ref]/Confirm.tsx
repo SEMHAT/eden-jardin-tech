@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { WhatsappLogo, CheckCircle } from "@phosphor-icons/react";
 import { fcfa } from "@/lib/catalog";
 
-type O = { ref: string; total: number; payment: string; status: string; shipping: number; items: { name: string; qty: number; line: number }[] };
+type O = { ref: string; total: number; payment: string; status: string; shipping: number; items: { name: string; qty: number; line: number }[]; timeline?: { at: string; label: string }[] };
 const PAYTXT: Record<string, string> = {
   mixx: "Un conseiller confirme votre commande, puis vous recevez une demande de paiement Mixx by Yas. Validez-la avec votre code secret, que vous ne communiquez jamais à personne.",
   flooz: "Un conseiller confirme votre commande, puis vous recevez une demande de paiement Flooz. Validez-la avec votre code secret, que vous ne communiquez jamais à personne.",
@@ -31,13 +31,14 @@ export default function Confirm({ refId, whatsapp }: { refId: string; whatsapp: 
             <div className="line" style={{ margin: "4px 0" }} />
             <div className="row between"><b>Total</b><b className="num">{fcfa(o.total)}</b></div>
             <div className="row between small"><span className="muted">Statut</span><span className="tag">{o.status}</span></div>
+            {o.timeline && o.timeline.length > 0 && <div className="tiny muted" style={{ display: "grid", gap: 4, borderTop: "1px solid var(--ligne)", paddingTop: 10 }}>{o.timeline.map((t, k) => <div key={k}>{new Date(t.at).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lome" })} · {t.label}</div>)}</div>}
           </div>
         </>}
         <div className="row" style={{ justifyContent: "center" }}>
           {whatsapp && o && <a className="btn rouge" href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener noreferrer"><WhatsappLogo size={18} />Écrire sur WhatsApp</a>}
           <Link href="/shop" className="btn ghost">Continuer mes achats</Link>
         </div>
-        <p className="tiny muted">Gardez la référence {refId} pour suivre votre commande.</p>
+        <p className="tiny muted">Gardez ce lien : il affiche le suivi de votre commande {refId}.</p>
       </div>
     </div>
   );

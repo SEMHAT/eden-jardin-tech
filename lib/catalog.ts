@@ -24,6 +24,9 @@ export interface Product {
   customizable: boolean;
   published: boolean;
   featured: boolean;
+  margin?: number | null; // marge en %, sinon marge par défaut des réglages
+  pricing?: "auto" | "manuel"; // auto : prix = meilleur prix fournisseur + marge
+  proposedBy?: string | null; // fournisseur à l'origine de la fiche
 }
 
 export const CATEGORIES: { id: Category; label: string; image: string; blurb: string }[] = [

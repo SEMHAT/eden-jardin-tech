@@ -22,6 +22,7 @@ export async function POST(req: Request) {
     colors: (Array.isArray(b.colors) ? b.colors : []).slice(0, 8).map((c) => ({ name: clean(c?.name, 30), hex: /^#[0-9a-f]{6}$/i.test(String(c?.hex)) ? String(c.hex) : "#cccccc" })).filter((c) => c.name),
     stock: num(b.stock, 0, 100000), store: clean(b.store, 40) || "eden", badge: clean(b.badge, 30) || null,
     customizable: !!b.customizable, published: b.published !== false, featured: !!b.featured,
+    margin: b.margin === null || b.margin === undefined || (b.margin as unknown) === "" ? null : Math.max(0, Math.min(200, Number(b.margin))), pricing: b.pricing === "manuel" ? "manuel" : "auto", proposedBy: clean(b.proposedBy, 60) || null,
   };
   await saveProduct(p);
   revalidatePath("/", "layout");

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Truck, ShieldCheck, DeviceMobile, CaretRight, PaintBrush, ArrowsLeftRight } from "@phosphor-icons/react/dist/ssr";
 import { fcfa, catLabel } from "@/lib/catalog";
-import { getProduct, getProducts, getStores, getSettings } from "@/lib/data";
+import { getProduct, getProducts, getSettings } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 import AddToCart from "./AddToCart";
 import Gallery from "./Gallery";
@@ -16,9 +16,8 @@ const SC: Record<string, string> = { photo: "Photo et vidéo", gaming: "Jeux", b
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [p, all, stores, s] = await Promise.all([getProduct(slug), getProducts(), getStores(), getSettings()]);
+  const [p, all, s] = await Promise.all([getProduct(slug), getProducts(), getSettings()]);
   if (!p) notFound();
-  const store = stores.find((x) => x.id === p.store);
   const related = all.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4);
   return (
     <div className="wrap" style={{ paddingTop: 28 }}>
@@ -54,7 +53,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <div className="label" style={{ marginBottom: 8 }}>Fiche technique</div>
             {Object.entries(p.specs).map(([k, v]) => <div key={k} className="row between small" style={{ padding: "11px 0", borderBottom: "1px solid var(--ligne)", flexWrap: "nowrap" }}><span className="muted">{k}</span><span style={{ textAlign: "right" }}>{v}</span></div>)}
           </div>
-          {store && <p className="small muted">Vendu et expédié par <b style={{ color: "var(--encre)" }}>{store.name}</b>{store.verified ? " · boutique vérifiée" : ""}</p>}
+          <p className="small muted">Vendu, garanti et livré par <b style={{ color: "var(--encre)" }}>L&rsquo;Eden</b>.</p>
         </div>
       </div>
       {related.length > 0 && (
