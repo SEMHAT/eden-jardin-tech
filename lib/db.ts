@@ -8,6 +8,7 @@ const url =
   process.env.DATABASE_URL ||
   process.env.POSTGRES_URL ||
   process.env.DATABASE_URL_UNPOOLED ||
+  process.env.STORAGE_URL ||
   "";
 
 let sql: NeonQueryFunction<false, false> | null = null;
