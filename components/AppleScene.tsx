@@ -63,8 +63,8 @@ function Apple() {
     const targetY = pointer.x * 0.5 + state.clock.elapsedTime * 0.18 + scroll * 2.2;
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, targetY, 3, dt);
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, -pointer.y * 0.25 + 0.1, 3, dt);
-    g.position.y = THREE.MathUtils.damp(g.position.y, (small ? 0.8 : 0.2) + scroll * 1.2, 4, dt);
-    const s = Math.max(0.6, 1 - scroll * 0.25) * (small ? 0.58 : 0.8);
+    g.position.y = THREE.MathUtils.damp(g.position.y, (small ? 0.95 : 0.2) + scroll * 1.2, 4, dt);
+    const s = Math.max(0.6, 1 - scroll * 0.25) * (small ? 0.48 : 0.8);
     g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, s, 4, dt));
     if (ring.current) { ring.current.rotation.z += dt * 0.12; ring.current.rotation.x = 1.25 + Math.sin(state.clock.elapsedTime * 0.3) * 0.08; }
   });

@@ -68,7 +68,7 @@ export default function StudioClient() {
     <div className="wrap" style={{ paddingTop: 120 }}>
       <div className="grid" style={{ gridTemplateColumns: "minmax(0,1.25fr) minmax(0,1fr)", gap: "clamp(24px,4vw,64px)", alignItems: "start" }} data-studio>
         <div className="sticky" style={{ top: 100 }}>
-          <div className="card" style={{ height: "min(78vh, 720px)", display: "grid", placeItems: "center", background: "radial-gradient(circle at 50% 40%, #173328, var(--nuit) 70%)", perspective: 1400, touchAction: "none", cursor: "grab" }}
+          <div className="card" style={{ height: "min(78vh, 720px)", minHeight: 420, display: "grid", placeItems: "center", background: "radial-gradient(circle at 50% 40%, #173328, var(--nuit) 70%)", perspective: 1400, touchAction: "none", cursor: "grab" }}
             onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); }}
             onPointerMove={(e) => { if (!drag.current) return; const dx = e.clientX - drag.current.x, dy = e.clientY - drag.current.y; drag.current = { x: e.clientX, y: e.clientY }; setRot((r) => ({ x: Math.max(-40, Math.min(40, r.x - dy * .4)), y: r.y + dx * .5 })); }}
             onPointerUp={() => (drag.current = null)}>
@@ -122,7 +122,7 @@ export default function StudioClient() {
         </div>
       </div>
       <div style={{ height: 100 }} />
-      <style>{`@media (max-width: 900px){ [data-studio]{ grid-template-columns: 1fr !important; } [data-studio] .sticky{ position: relative; top: 0 !important; } }`}</style>
+      <style>{`@media (max-width: 900px){ [data-studio]{ grid-template-columns: 1fr !important; } [data-studio] .sticky{ position: relative; top: 0 !important; } [data-studio] .sticky > .card{ height: 58vh !important; } }`}</style>
     </div>
   );
 }

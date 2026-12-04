@@ -37,7 +37,7 @@ export default function MatchClient() {
       </div>
       <div className="card pad" style={{ marginTop: 24 }}>
         {c.rows.map((r) => (
-          <div key={r.key} className="grid" style={{ gridTemplateColumns: "1fr 150px 1fr", alignItems: "center", padding: "14px 0", borderBottom: "1px solid var(--ligne)" }}>
+          <div key={r.key} className="grid" style={{ gridTemplateColumns: "1fr minmax(84px,150px) 1fr", gap: 10, alignItems: "center", padding: "14px 0", borderBottom: "1px solid var(--ligne)" }}>
             <div className="bar" style={{ transform: "scaleX(-1)" }}><motion.i initial={{ width: 0 }} animate={{ width: `${r.a * 10}%` }} transition={{ duration: 1 }} style={{ opacity: r.a >= r.b ? 1 : .4 }} /></div>
             <div style={{ textAlign: "center" }} className="small"><b>{r.a}</b> <span className="muted">· {r.label} ·</span> <b>{r.b}</b></div>
             <div className="bar"><motion.i initial={{ width: 0 }} animate={{ width: `${r.b * 10}%` }} transition={{ duration: 1 }} style={{ opacity: r.b >= r.a ? 1 : .4 }} /></div>
@@ -50,7 +50,7 @@ export default function MatchClient() {
       </div>
       <div className="card pad" style={{ marginTop: 24 }}>
         <div className="mono small muted" style={{ marginBottom: 10 }}>FICHES TECHNIQUES</div>
-        {specKeys.map((k) => <div key={k} className="grid small" style={{ gridTemplateColumns: "1fr 140px 1fr", padding: "10px 0", borderBottom: "1px solid var(--ligne)" }}><span style={{ textAlign: "right" }}>{A.specs[k] ?? "—"}</span><span className="muted" style={{ textAlign: "center" }}>{k}</span><span>{B.specs[k] ?? "—"}</span></div>)}
+        {specKeys.map((k) => <div key={k} className="grid small" style={{ gridTemplateColumns: "1fr minmax(84px,140px) 1fr", gap: 10, padding: "10px 0", borderBottom: "1px solid var(--ligne)" }}><span style={{ textAlign: "right" }}>{A.specs[k] ?? "—"}</span><span className="muted" style={{ textAlign: "center" }}>{k}</span><span>{B.specs[k] ?? "—"}</span></div>)}
       </div>
       <div className="row" style={{ justifyContent: "center", margin: "32px 0 100px" }}>
         <Link href={`/produit/${A.slug}`} className="btn ghost">Choisir le {A.name}</Link><Link href={`/produit/${B.slug}`} className="btn">Choisir le {B.name}</Link>
