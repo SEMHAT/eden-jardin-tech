@@ -73,22 +73,21 @@ function Apple() {
     <group ref={group} position={[small ? 0 : 1.55, 0.15, 0]}>
       <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.6}>
         <mesh geometry={body} castShadow>
-          <meshPhysicalMaterial color="#e1222a" roughness={0.22} metalness={0.05} clearcoat={1} clearcoatRoughness={0.08}
-            iridescence={0.15} iridescenceIOR={1.3} sheen={0.4} sheenColor="#ff9a6a" />
+          <meshPhysicalMaterial color="#c42a24" roughness={0.28} metalness={0} clearcoat={1} clearcoatRoughness={0.12} sheen={0.3} sheenColor="#ff8a6a" />
         </mesh>
-        <mesh geometry={stem}><meshStandardMaterial color="#f4efe6" roughness={0.35} metalness={0.3} /></mesh>
-        <mesh position={[0.22, 1.13, 0]}><sphereGeometry args={[0.06, 24, 24]} /><meshStandardMaterial color="#f4efe6" emissive="#c8ff4d" emissiveIntensity={0.6} /></mesh>
+        <mesh geometry={stem}><meshStandardMaterial color="#3a2e24" roughness={0.6} metalness={0.1} /></mesh>
+        <mesh position={[0.22, 1.13, 0]}><sphereGeometry args={[0.06, 24, 24]} /><meshStandardMaterial color="#1b1a17" roughness={0.3} /></mesh>
         <mesh geometry={leaf} position={[-0.27, 0.98, 0.05]} rotation={[0.3, 0.5, 2.7]}>
-          <meshPhysicalMaterial color="#7ad94a" emissive="#4cc36a" emissiveIntensity={0.35} roughness={0.4} clearcoat={0.6} side={THREE.DoubleSide} />
+          <meshPhysicalMaterial color="#3f7a52" roughness={0.45} clearcoat={0.5} side={THREE.DoubleSide} />
         </mesh>
       </Float>
       <group ref={ring}>
-        <mesh><torusGeometry args={[1.75, 0.004, 8, 200]} /><meshBasicMaterial color="#c8ff4d" transparent opacity={0.55} /></mesh>
-        <mesh rotation={[0, 0, 1]}><torusGeometry args={[2.15, 0.003, 8, 200]} /><meshBasicMaterial color="#f4efe6" transparent opacity={0.18} /></mesh>
+        <mesh><torusGeometry args={[1.75, 0.004, 8, 200]} /><meshBasicMaterial color="#1b1a17" transparent opacity={0.35} /></mesh>
+        <mesh rotation={[0, 0, 1]}><torusGeometry args={[2.15, 0.003, 8, 200]} /><meshBasicMaterial color="#1b1a17" transparent opacity={0.12} /></mesh>
         {[0, 1.7, 3.4, 4.6].map((a, i) => (
           <mesh key={i} position={[Math.cos(a) * 1.75, Math.sin(a) * 1.75, 0]}>
             <sphereGeometry args={[i === 0 ? 0.06 : 0.035, 16, 16]} />
-            <meshBasicMaterial color={i === 0 ? "#ee2b2e" : "#c8ff4d"} />
+            <meshBasicMaterial color={i === 0 ? "#c8322b" : "#1b1a17"} />
           </mesh>
         ))}
       </group>
@@ -99,16 +98,15 @@ function Apple() {
 export default function AppleScene() {
   return (
     <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0.2, 5.2], fov: 38 }} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }} shadows>
-      <ambientLight intensity={0.25} />
+      <ambientLight intensity={0.55} />
       <spotLight position={[4, 6, 4]} angle={0.4} penumbra={1} intensity={60} color="#fff3e6" castShadow />
-      <pointLight position={[-4, 1, -2]} intensity={25} color="#c8ff4d" />
-      <pointLight position={[3, -2, 2]} intensity={12} color="#ff7a45" />
+      <pointLight position={[-4, 2, 3]} intensity={14} color="#ffffff" />
       <Apple />
-      <Sparkles count={70} scale={[9, 6, 4]} size={2.2} speed={0.35} color="#c8ff4d" opacity={0.7} />
-      <ContactShadows position={[0, -1.6, 0]} opacity={0.45} scale={10} blur={2.6} far={3} color="#000" />
+      <Sparkles count={28} scale={[8, 5, 3]} size={2.4} speed={0.25} color="#c8322b" opacity={0.5} />
+      <ContactShadows position={[0, -1.6, 0]} opacity={0.32} scale={10} blur={2.8} far={3} color="#3a2e24" />
       <Environment resolution={256}>
         <Lightformer form="rect" intensity={3} position={[0, 4, -6]} scale={[10, 2, 1]} color="#ffffff" />
-        <Lightformer form="rect" intensity={2} position={[-5, 1, 1]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} color="#c8ff4d" />
+        <Lightformer form="rect" intensity={2} position={[-5, 1, 1]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} color="#ffffff" />
         <Lightformer form="rect" intensity={2.5} position={[5, 1, 1]} rotation-y={-Math.PI / 2} scale={[6, 2, 1]} color="#ffd2b8" />
       </Environment>
     </Canvas>

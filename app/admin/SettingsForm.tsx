@@ -1,0 +1,29 @@
+"use client";
+import { useState } from "react";
+import { api } from "./AdminApp";
+
+const FIELDS: [string, string, string?][] = [
+  ["whatsapp", "Numéro WhatsApp de la boutique", "Format international sans +, ex. 22890000000"],
+  ["phone", "Téléphone affiché"], ["email", "E-mail de contact"], ["address", "Adresse"], ["hours", "Horaires"],
+  ["announcement", "Bandeau d'annonce en haut du site", "Laissez vide pour le masquer"],
+  ["feeLome", "Frais de livraison Lomé (FCFA)"], ["feeGrand", "Frais de livraison Grand Lomé (FCFA)"], ["freeFrom", "Livraison offerte à Lomé dès (FCFA)"],
+  ["giftWrap", "Prix de l'écrin cadeau (FCFA)"], ["engraving", "Prix de la gravure (FCFA)"],
+];
+export default function SettingsForm({ initial, onSaved }: { initial: Record<string, string | number>; onSaved: () => void }) {
+  const [v, setV] = useState(initial); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  const save = async (e: React.FormEvent) => { e.preventDefault(); setBusy(true); setErr(null); try { await api("/api/admin/settings", "POST", v); onSaved(); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } };
+  return (
+    <form onSubmit={save} className="card pad stack" style={{ maxWidth: 860 }}>
+      <div className="grid g2">
+        {FIELDS.map(([k, l, hint]) => (
+          <div key={k} className="field" style={k === "announcement" ? { gridColumn: "1/-1" } : undefined}><label htmlFor={k}>{l}</label>
+            <input id={k} className="input" value={String(v[k] ?? "")} onChange={(e) => setV({ ...v, [k]: e.target.value })} />
+            {hint && <span className="tiny muted">{hint}</span>}</div>
+        ))}
+      </div>
+      {err && <p className="err">{err}</p>}
+      <button className="btn rouge" style={{ alignSelf: "flex-start" }} disabled={busy}>{busy ? "Enregistrement" : "Enregistrer les réglages"}</button>
+      <p className="tiny muted">Les changements apparaissent sur le site en moins d&rsquo;une minute.</p>
+    </form>
+  );
+}

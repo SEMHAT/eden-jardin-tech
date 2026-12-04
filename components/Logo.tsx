@@ -17,7 +17,7 @@ export function Mark({ size = 40, mono = false }: { size?: number; mono?: boolea
       <path d="M60 38V24L69 15" stroke={mono ? "currentColor" : "#F4EFE6"} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx="71" cy="12.8" r="3.8" fill={mono ? "currentColor" : "#F4EFE6"} />
       <path d="M59.5 29C45 30 36 20 39.5 8C52.5 6.5 61.5 16 59.5 29Z" fill={mono ? "currentColor" : `url(#f${id})`} />
-      <g fill={mono ? "var(--nuit)" : "#F4EFE6"}>
+      <g fill={mono ? "var(--mark-inner, #F5F1EA)" : "#F4EFE6"}>
         <rect x="46" y="54" width="29" height="6" rx="3" /><rect x="46" y="67.5" width="17" height="6" rx="3" />
         <circle cx="70" cy="70.5" r="3.6" /><rect x="46" y="81" width="29" height="6" rx="3" /><rect x="46" y="54" width="6" height="33" rx="3" />
       </g>
@@ -34,7 +34,7 @@ export function Logo({ size = 36, sub = false }: { size?: number; sub?: boolean 
           L&rsquo;Eden
         </span>
         {sub && (
-          <span className="mono" style={{ fontSize: 9, letterSpacing: ".18em", textTransform: "uppercase", color: "var(--brume)", marginTop: 4 }}>
+          <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--gris)", marginTop: 4 }}>
             jardin de la technologie
           </span>
         )}

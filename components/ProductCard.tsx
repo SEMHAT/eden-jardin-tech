@@ -1,35 +1,35 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useRef } from "react";
+import { Plus } from "@phosphor-icons/react";
 import { Product, fcfa } from "@/lib/catalog";
+import { useCart } from "./Cart";
 
 export default function ProductCard({ p, priority = false }: { p: Product; priority?: boolean }) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const onMove = (e: React.PointerEvent) => {
-    const el = ref.current; if (!el || e.pointerType !== "mouse") return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
-  };
-  const reset = () => { if (ref.current) ref.current.style.transform = ""; };
+  const { add } = useCart();
+  const img = p.images[0] || "/brand/mark-512-fond.png";
   return (
-    <Link ref={ref} href={`/produit/${p.slug}`} className="pcard" onPointerMove={onMove} onPointerLeave={reset}
-      style={{ transition: "transform .6s cubic-bezier(.22,1,.36,1), border-color .4s" }}>
+    <div className="pcard">
       <div className="ph">
-        <Image src={p.image} alt={p.name} fill sizes="(max-width:640px) 100vw, (max-width:960px) 50vw, 25vw" priority={priority} />
+        <Link href={`/produit/${p.slug}`} aria-label={p.name} style={{ position: "absolute", inset: 0 }}>
+          <Image src={img} alt={p.name} fill sizes="(max-width:640px) 50vw, (max-width:960px) 50vw, 25vw" priority={priority} />
+        </Link>
+        <span className="tags">
+          {p.badge && <span className="tag">{p.badge}</span>}
+          {p.oldPrice ? <span className="tag rouge">-{Math.round((1 - p.price / p.oldPrice) * 100)} %</span> : null}
+          {p.stock === 0 && <span className="tag noir">Épuisé</span>}
+        </span>
+        {p.stock > 0 && (
+          <button className="quick" aria-label={`Ajouter ${p.name} au panier`} onClick={() => add({ id: p.id, color: p.colors[0]?.name, snap: { name: p.name, price: p.price, image: img, slug: p.slug } })}>
+            <Plus size={20} weight="bold" />
+          </button>
+        )}
       </div>
-      <div className="tags">
-        {p.badge && <span className="tag seve">{p.badge}</span>}
-        {p.oldPrice && <span className="tag rouge">-{Math.round((1 - p.price / p.oldPrice) * 100)}%</span>}
-        {p.stock <= 3 && <span className="tag">Plus que {p.stock}</span>}
-      </div>
-      <div className="info">
+      <Link href={`/produit/${p.slug}`}>
         <div className="brand">{p.brand}</div>
         <div className="name">{p.name}</div>
-        <div className="price"><b>{fcfa(p.price)}</b>{p.oldPrice && <s>{fcfa(p.oldPrice)}</s>}</div>
-      </div>
-      <span className="plus" aria-hidden="true">→</span>
-    </Link>
+        <div className="price num" style={{ marginTop: 4 }}>{fcfa(p.price)}{p.oldPrice ? <span className="old">{fcfa(p.oldPrice)}</span> : null}</div>
+      </Link>
+    </div>
   );
 }

@@ -7,6 +7,6 @@ export async function POST(req: Request) {
   if (shop.length < 2 || name.length < 2 || !phoneOk(phone)) return bad("Boutique, nom et téléphone requis");
   const s = await db().catch(() => null);
   if (s) await s`INSERT INTO vendors (shop, name, phone, area, speciality, plan) VALUES (${shop}, ${name}, ${phone}, ${area}, ${speciality}, ${plan})`;
-  else mem.vendors.unshift({ shop, name, phone, area, speciality, plan, created_at: new Date().toISOString() });
+  else mem.vendors.unshift({ id: mem.vendors.length + 1, shop, name, phone, area, speciality, plan, status: "en attente", created_at: new Date().toISOString() });
   return ok({ ok: true });
 }

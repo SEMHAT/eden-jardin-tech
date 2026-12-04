@@ -4,9 +4,9 @@ import { useRef } from "react";
 
 function Word({ w, i, n, p }: { w: string; i: number; n: number; p: MotionValue<number> }) {
   const start = i / n, end = start + 1 / n;
-  const o = useTransform(p, [start, end], [0.14, 1]);
+  const o = useTransform(p, [start, end], [0.18, 1]);
   const hl = w.startsWith("*");
-  return <motion.span style={{ opacity: o, color: hl ? "var(--seve)" : undefined, fontStyle: hl ? "italic" : undefined }}>{w.replace(/\*/g, "")} </motion.span>;
+  return <motion.span style={{ opacity: o, color: hl ? "var(--pomme)" : undefined, fontStyle: hl ? "italic" : undefined }}>{w.replace(/\*/g, "")} </motion.span>;
 }
 
 export default function Manifesto({ text }: { text: string }) {

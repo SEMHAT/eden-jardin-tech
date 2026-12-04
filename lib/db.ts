@@ -1,60 +1,72 @@
 import { neon, NeonQueryFunction } from "@neondatabase/serverless";
-import { PRODUCTS } from "./catalog";
+import { SEED_PRODUCTS, Product } from "./catalog";
+import { SEED_ARTICLES, SEED_EVENTS, Article, EdenEvent } from "./content";
 
-// Postgres (Neon) quand DATABASE_URL est présent ; sinon stockage mémoire
-// pour que le site reste fonctionnel en local ou avant le branchement de la base.
-
+// Postgres (Neon) quand une URL de base est présente ; sinon stockage mémoire (développement local).
 const url =
-  process.env.DATABASE_URL ||
-  process.env.POSTGRES_URL ||
-  process.env.DATABASE_URL_UNPOOLED ||
-  process.env.STORAGE_URL ||
-  "";
+  process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.DATABASE_URL_UNPOOLED || process.env.STORAGE_URL || "";
 
 let sql: NeonQueryFunction<false, false> | null = null;
 if (url) sql = neon(url);
-
 export const hasDb = () => !!sql;
 
-let ready: Promise<void> | null = null;
+export type Settings = {
+  whatsapp: string; phone: string; email: string; address: string; hours: string;
+  feeLome: number; feeGrand: number; freeFrom: number; announcement: string; giftWrap: number; engraving: number;
+};
+export const DEFAULT_SETTINGS: Settings = {
+  whatsapp: "", phone: "", email: "", address: "Lomé, Togo", hours: "Lun–Sam, 9 h – 19 h",
+  feeLome: 1500, feeGrand: 2500, freeFrom: 300000, announcement: "Livraison offerte à Lomé dès 300 000 FCFA d'achat",
+  giftWrap: 3500, engraving: 7500,
+};
 
+export type Store = { id: string; name: string; area: string; tagline: string; phone?: string; verified: boolean; image?: string; since?: number };
+const SEED_STORES: Store[] = [
+  { id: "eden", name: "L'Eden", area: "Lomé", tagline: "Sélection officielle, vérifiée et garantie par L'Eden", verified: true, image: "/p/galaxy-range.jpg", since: 2026 },
+];
+
+let ready: Promise<void> | null = null;
 async function init() {
   if (!sql) return;
-  await sql`CREATE TABLE IF NOT EXISTS products (
-    id TEXT PRIMARY KEY, slug TEXT UNIQUE, data JSONB NOT NULL, stock INT NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ DEFAULT now())`;
-  await sql`CREATE TABLE IF NOT EXISTS orders (
-    id SERIAL PRIMARY KEY, ref TEXT UNIQUE NOT NULL, customer JSONB NOT NULL, items JSONB NOT NULL,
-    total INT NOT NULL, payment TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'nouvelle', created_at TIMESTAMPTZ DEFAULT now())`;
-  await sql`CREATE TABLE IF NOT EXISTS rsvps (
-    id SERIAL PRIMARY KEY, event TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, guests INT DEFAULT 1, created_at TIMESTAMPTZ DEFAULT now())`;
-  await sql`CREATE TABLE IF NOT EXISTS vendors (
-    id SERIAL PRIMARY KEY, shop TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, area TEXT, speciality TEXT, plan TEXT, created_at TIMESTAMPTZ DEFAULT now())`;
-  await sql`CREATE TABLE IF NOT EXISTS newsletter (
-    id SERIAL PRIMARY KEY, contact TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ DEFAULT now())`;
-  await sql`CREATE TABLE IF NOT EXISTS designs (
-    id SERIAL PRIMARY KEY, ref TEXT UNIQUE NOT NULL, product TEXT NOT NULL, config JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now())`;
-  await sql`CREATE TABLE IF NOT EXISTS posts (
-    id SERIAL PRIMARY KEY, store TEXT NOT NULL, body TEXT NOT NULL, likes INT DEFAULT 0, created_at TIMESTAMPTZ DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS catalog (id TEXT PRIMARY KEY, slug TEXT UNIQUE NOT NULL, data JSONB NOT NULL, stock INT NOT NULL DEFAULT 0, sort INT NOT NULL DEFAULT 0, updated_at TIMESTAMPTZ DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS stores (id TEXT PRIMARY KEY, data JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, data JSONB NOT NULL, sort INT NOT NULL DEFAULT 0)`;
+  await sql`CREATE TABLE IF NOT EXISTS articles (slug TEXT PRIMARY KEY, data JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value JSONB NOT NULL)`;
+  await sql`CREATE TABLE IF NOT EXISTS images (id SERIAL PRIMARY KEY, mime TEXT NOT NULL, data BYTEA NOT NULL, created_at TIMESTAMPTZ DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS orders (id SERIAL PRIMARY KEY, ref TEXT UNIQUE NOT NULL, customer JSONB NOT NULL, items JSONB NOT NULL, total INT NOT NULL, payment TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'nouvelle', created_at TIMESTAMPTZ DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS rsvps (id SERIAL PRIMARY KEY, event TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, guests INT DEFAULT 1, created_at TIMESTAMPTZ DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS vendors (id SERIAL PRIMARY KEY, shop TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, area TEXT, speciality TEXT, plan TEXT, created_at TIMESTAMPTZ DEFAULT now())`;
+  await sql`ALTER TABLE vendors ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'en attente'`;
+  await sql`CREATE TABLE IF NOT EXISTS newsletter (id SERIAL PRIMARY KEY, contact TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS designs (id SERIAL PRIMARY KEY, ref TEXT UNIQUE NOT NULL, product TEXT NOT NULL, config JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS seeded (name TEXT PRIMARY KEY)`;
 
-  const [{ count }] = (await sql`SELECT count(*)::int AS count FROM products`) as { count: number }[];
-  if (count < PRODUCTS.length) {
-    for (const p of PRODUCTS) {
-      await sql`INSERT INTO products (id, slug, data, stock) VALUES (${p.id}, ${p.slug}, ${JSON.stringify(p)}, ${p.stock})
-        ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`;
-    }
+  // Chaque jeu de départ n'est chargé qu'une seule fois : ensuite, l'admin est maître.
+  const done = new Set(((await sql`SELECT name FROM seeded`) as { name: string }[]).map((r) => r.name));
+  if (!done.has("catalog-v2")) {
+    let i = 0;
+    for (const p of SEED_PRODUCTS) await sql`INSERT INTO catalog (id, slug, data, stock, sort) VALUES (${p.id}, ${p.slug}, ${JSON.stringify(p)}, ${p.stock}, ${i++}) ON CONFLICT (id) DO NOTHING`;
+    await sql`INSERT INTO seeded (name) VALUES ('catalog-v2')`;
   }
-  const [{ n }] = (await sql`SELECT count(*)::int AS n FROM posts`) as { n: number }[];
-  if (n === 0) {
-    for (const s of SEED_POSTS) await sql`INSERT INTO posts (store, body, likes) VALUES (${s.store}, ${s.body}, ${s.likes})`;
+  if (!done.has("stores-v2")) {
+    for (const s of SEED_STORES) await sql`INSERT INTO stores (id, data) VALUES (${s.id}, ${JSON.stringify(s)}) ON CONFLICT (id) DO NOTHING`;
+    await sql`INSERT INTO seeded (name) VALUES ('stores-v2')`;
+  }
+  if (!done.has("events-v2")) {
+    let i = 0;
+    for (const e of SEED_EVENTS) await sql`INSERT INTO events (id, data, sort) VALUES (${e.id}, ${JSON.stringify({ ...e, published: true })}, ${i++}) ON CONFLICT (id) DO NOTHING`;
+    await sql`INSERT INTO seeded (name) VALUES ('events-v2')`;
+  }
+  if (!done.has("articles-v2")) {
+    let i = 0;
+    for (const a of SEED_ARTICLES) {
+      const at = new Date(Date.now() - i++ * 86400e3 * 3).toISOString();
+      await sql`INSERT INTO articles (slug, data, created_at) VALUES (${a.slug}, ${JSON.stringify({ ...a, published: true })}, ${at}) ON CONFLICT (slug) DO NOTHING`;
+    }
+    await sql`INSERT INTO seeded (name) VALUES ('articles-v2')`;
   }
 }
-
-export const SEED_POSTS = [
-  { store: "kodjo", body: "Arrivage Galaxy A56 : 15 pièces, coloris olive et graphite. Réservez par la plateforme, retrait à Bè ou livraison.", likes: 24 },
-  { store: "lagune", body: "Rentrée universitaire : -7 % sur l'IdeaPad Slim 5 avec housse offerte, jusqu'à épuisement du stock.", likes: 41 },
-  { store: "sonora", body: "Atelier écoute ce samedi : venez comparer le XM5 et le Studio Pro, avec café offert.", likes: 17 },
-  { store: "eden", body: "Nouveau dans le Studio : gravure laser sur coques et housses de PC. Votre prénom, votre logo, votre pagne.", likes: 63 },
-];
 
 export async function db() {
   if (!sql) return null;
@@ -63,15 +75,20 @@ export async function db() {
   return sql;
 }
 
-// ---- Stockage mémoire de secours ----
-type Mem = { orders: any[]; rsvps: any[]; vendors: any[]; newsletter: string[]; designs: any[]; posts: any[]; stock: Record<string, number> };
-const g = globalThis as unknown as { __edenMem?: Mem };
+// ---- Stockage mémoire (sans base) ----
+type Mem = {
+  products: Product[]; stores: Store[]; events: EdenEvent[]; articles: (Article & { created_at: string })[]; settings: Settings;
+  images: { id: number; mime: string; data: Buffer }[];
+  orders: any[]; rsvps: any[]; vendors: any[]; newsletter: { contact: string; created_at: string }[]; designs: any[];
+};
+const g = globalThis as unknown as { __edenMem2?: Mem };
 export const mem: Mem =
-  g.__edenMem ??
-  (g.__edenMem = {
-    orders: [], rsvps: [], vendors: [], newsletter: [], designs: [],
-    posts: SEED_POSTS.map((p, i) => ({ id: i + 1, ...p, created_at: new Date(Date.now() - i * 3600e3 * 7).toISOString() })),
-    stock: Object.fromEntries(PRODUCTS.map((p) => [p.id, p.stock])),
+  g.__edenMem2 ??
+  (g.__edenMem2 = {
+    products: structuredClone(SEED_PRODUCTS), stores: structuredClone(SEED_STORES),
+    events: SEED_EVENTS.map((e) => ({ ...e, published: true })),
+    articles: SEED_ARTICLES.map((a, i) => ({ ...a, published: true, created_at: new Date(Date.now() - i * 86400e3 * 3).toISOString() })),
+    settings: { ...DEFAULT_SETTINGS }, images: [], orders: [], rsvps: [], vendors: [], newsletter: [], designs: [],
   });
 
 export const makeRef = (prefix: string) =>

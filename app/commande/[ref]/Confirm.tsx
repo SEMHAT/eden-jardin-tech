@@ -2,43 +2,42 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { WhatsappLogo, CheckCircle } from "@phosphor-icons/react";
 import { fcfa } from "@/lib/catalog";
-import { Mark } from "@/components/Logo";
 
-type O = { ref: string; total: number; payment: string; status: string; items: { name: string; qty: number }[] };
+type O = { ref: string; total: number; payment: string; status: string; shipping: number; items: { name: string; qty: number; line: number }[] };
 const PAYTXT: Record<string, string> = {
-  mixx: "Vous allez recevoir une demande de paiement Mixx by Yas sur votre numéro. Validez-la avec votre code secret, sans jamais le communiquer à personne.",
-  flooz: "Vous allez recevoir une demande de paiement Flooz sur votre numéro. Validez-la avec votre code secret, sans jamais le communiquer à personne.",
-  livraison: "Vous payez à la remise, en espèces ou par mobile money, après avoir vérifié votre article.",
+  mixx: "Un conseiller confirme votre commande, puis vous recevez une demande de paiement Mixx by Yas. Validez-la avec votre code secret, que vous ne communiquez jamais à personne.",
+  flooz: "Un conseiller confirme votre commande, puis vous recevez une demande de paiement Flooz. Validez-la avec votre code secret, que vous ne communiquez jamais à personne.",
+  livraison: "Un conseiller vous appelle pour confirmer le créneau. Vous payez à la remise, après avoir vérifié l'appareil.",
   whatsapp: "Un conseiller vous écrit sur WhatsApp pour confirmer le stock, la couleur et le créneau.",
 };
 
-export default function Confirm({ refId }: { refId: string }) {
+export default function Confirm({ refId, whatsapp }: { refId: string; whatsapp: string }) {
   const [o, setO] = useState<O | null>(null);
-  const [missing, setMissing] = useState(false);
-  useEffect(() => { fetch(`/api/orders?ref=${encodeURIComponent(refId)}`).then(async (r) => { if (!r.ok) return setMissing(true); const j = await r.json(); setO(j.order); }).catch(() => setMissing(true)); }, [refId]);
-  const wa = process.env.NEXT_PUBLIC_WHATSAPP;
-  const waText = o ? encodeURIComponent(`Bonjour L'Eden, je viens de passer la commande ${o.ref} (${o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}) pour ${fcfa(o.total)}.`) : "";
+  useEffect(() => { fetch(`/api/orders?ref=${encodeURIComponent(refId)}`).then((r) => (r.ok ? r.json() : null)).then((j) => j && setO(j.order)).catch(() => {}); }, [refId]);
+  const waText = o ? encodeURIComponent(`Bonjour L'Eden, je viens de passer la commande ${o.ref} (${o.items.map((i) => `${i.qty} x ${i.name}`).join(", ")}) pour ${fcfa(o.total)}.`) : "";
   return (
-    <div className="wrap" style={{ minHeight: "90vh", paddingTop: 140, paddingBottom: 100, display: "grid", placeItems: "center" }}>
-      <div className="stack" style={{ maxWidth: 640, textAlign: "center" }}>
-        <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 120, damping: 12 }} style={{ display: "grid", placeItems: "center" }}><Mark size={96} /></motion.div>
-        <span className="eyebrow" style={{ justifyContent: "center" }}>Commande {refId}</span>
-        <h1 className="h1">Merci, c&rsquo;est <em>planté</em> !</h1>
+    <div className="wrap" style={{ minHeight: "80vh", padding: "50px var(--pad) 100px", display: "grid", placeItems: "center" }}>
+      <div className="stack" style={{ maxWidth: 620, textAlign: "center" }}>
+        <motion.img src="/ill/order-delivered.svg" alt="" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} style={{ width: 280, margin: "0 auto" }} />
+        <span className="tag vert" style={{ margin: "0 auto" }}><CheckCircle size={14} weight="fill" />Commande {refId}</span>
+        <h1 className="h1">Merci, c&rsquo;est <em>planté</em>.</h1>
         {o && <>
           <p className="lead" style={{ margin: "0 auto" }}>{PAYTXT[o.payment]}</p>
           <div className="card pad stack" style={{ textAlign: "left" }}>
-            {o.items.map((i, k) => <div key={k} className="row between small"><span>{i.qty}× {i.name}</span></div>)}
-            <div className="line" style={{ margin: "6px 0" }} />
-            <div className="row between"><b>Total</b><b>{fcfa(o.total)}</b></div>
-            <div className="row between small"><span className="muted">Statut</span><span className="tag seve">{o.status}</span></div>
+            {o.items.map((i, k) => <div key={k} className="row between small"><span>{i.qty} x {i.name}</span><span className="num">{fcfa(i.line)}</span></div>)}
+            <div className="row between small"><span className="muted">Livraison</span><span className="num">{o.shipping ? fcfa(o.shipping) : "Offerte"}</span></div>
+            <div className="line" style={{ margin: "4px 0" }} />
+            <div className="row between"><b>Total</b><b className="num">{fcfa(o.total)}</b></div>
+            <div className="row between small"><span className="muted">Statut</span><span className="tag">{o.status}</span></div>
           </div>
         </>}
-        {missing && <p className="muted">Votre commande est enregistrée. Gardez la référence {refId} pour le suivi.</p>}
         <div className="row" style={{ justifyContent: "center" }}>
-          {wa && o && <a className="btn" href={`https://wa.me/${wa}?text=${waText}`} target="_blank" rel="noopener noreferrer">Écrire sur WhatsApp</a>}
+          {whatsapp && o && <a className="btn rouge" href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener noreferrer"><WhatsappLogo size={18} />Écrire sur WhatsApp</a>}
           <Link href="/shop" className="btn ghost">Continuer mes achats</Link>
         </div>
+        <p className="tiny muted">Gardez la référence {refId} pour suivre votre commande.</p>
       </div>
     </div>
   );

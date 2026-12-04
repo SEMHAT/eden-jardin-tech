@@ -1,10 +1,13 @@
-export const ARTICLES = [
+export type Article = { slug: string; kind: string; title: string; excerpt: string; image: string; read: string; body: string[]; published?: boolean };
+export type EdenEvent = { id: string; title: string; date: string | null; place: string; image: string; kind: string; blurb: string; capacity: number; published?: boolean };
+
+export const SEED_ARTICLES: Article[] = [
   {
     slug: "choisir-smartphone-moins-150000",
     kind: "Guide",
     title: "Bien choisir son smartphone à moins de 150 000 FCFA",
     excerpt: "Stockage, batterie, mises à jour : les trois critères qui comptent vraiment quand le budget est serré.",
-    image: "/img/phone-street.jpg",
+    image: "/p/galaxy-range.jpg",
     read: "4 min",
     body: [
       "À petit budget, la tentation est de regarder la taille de l'écran ou le nombre de mégapixels. Ce sont rarement les bons critères.",
@@ -50,7 +53,7 @@ export const ARTICLES = [
     kind: "Comparatif",
     title: "MacBook ou PC Windows pour un étudiant à Lomé ?",
     excerpt: "Autonomie, logiciels de cours, budget et revente : notre grille pour trancher.",
-    image: "/img/laptop-desk.jpg",
+    image: "/p/mba-2.jpg",
     read: "6 min",
     body: [
       "Le bon ordinateur étudiant est celui qui suit les cours sans broncher pendant 4 à 5 ans.",
@@ -89,12 +92,12 @@ export const ARTICLES = [
   },
 ];
 
-export const EVENTS = [
+export const SEED_EVENTS: EdenEvent[] = [
   {
     id: "nuit-shopping",
     title: "La Nuit du Shopping Tech",
-    date: "2027-03-13T19:00:00Z",
-    place: "Lomé · lieu dévoilé aux inscrits",
+    date: null,
+    place: "Lomé",
     image: "/img/event-mingle.jpg",
     kind: "Shopping",
     blurb: "Une nuit de démonstrations, d'offres flash et de DJ set. Les boutiques de la plateforme sont présentes, et les prix ne valent que pour la soirée.",
@@ -103,7 +106,7 @@ export const EVENTS = [
   {
     id: "atelier-createurs",
     title: "Atelier : filmer pro avec son smartphone",
-    date: "2027-02-06T15:00:00Z",
+    date: null,
     place: "Studio L'Eden · Lomé",
     image: "/img/creator-laptop.jpg",
     kind: "Formation",
@@ -113,8 +116,8 @@ export const EVENTS = [
   {
     id: "gala-eden",
     title: "Dîner Gala des Entrepreneurs Tech",
-    date: "2027-05-22T19:30:00Z",
-    place: "Lomé · sur invitation",
+    date: null,
+    place: "Lomé, sur invitation",
     image: "/img/event-conf.jpg",
     kind: "Gala",
     blurb: "Vendeurs, start-up, distributeurs et opérateurs réunis autour d'un dîner pour bâtir le commerce tech togolais de demain.",
@@ -123,7 +126,7 @@ export const EVENTS = [
   {
     id: "meetup-vendeurs",
     title: "Meetup Vendeurs : vendre en ligne au Togo",
-    date: "2027-01-23T16:00:00Z",
+    date: null,
     place: "Lomé · Tokoin",
     image: "/img/event-group.jpg",
     kind: "Réseautage",
@@ -133,12 +136,12 @@ export const EVENTS = [
 ];
 
 export const GIFT_PERSONAS = [
-  { id: "etudiant", label: "Un·e étudiant·e", emoji: "📚", cats: ["laptops", "tablets", "audio"], prio: ["work", "battery", "value"] },
-  { id: "createur", label: "Un·e créateur·rice", emoji: "🎬", cats: ["phones", "audio"], prio: ["photo", "work"] },
-  { id: "sportif", label: "Un·e sportif·ve", emoji: "🏃", cats: ["wearables", "audio"], prio: ["battery", "value"] },
-  { id: "gamer", label: "Un·e gamer", emoji: "🎮", cats: ["gaming", "audio", "laptops"], prio: ["gaming"] },
-  { id: "parent", label: "Papa ou maman", emoji: "💛", cats: ["phones", "wearables", "audio"], prio: ["battery", "value"] },
-  { id: "pro", label: "Un·e pro pressé·e", emoji: "💼", cats: ["laptops", "audio", "wearables"], prio: ["work", "battery"] },
+  { id: "etudiant", label: "Étudiant", cats: ["laptops", "tablets", "audio"], prio: ["work", "battery", "value"] },
+  { id: "createur", label: "Créateur de contenu", cats: ["phones", "audio"], prio: ["photo", "work"] },
+  { id: "sportif", label: "Sportif", cats: ["wearables", "audio"], prio: ["battery", "value"] },
+  { id: "gamer", label: "Gamer", cats: ["gaming", "audio", "laptops"], prio: ["gaming"] },
+  { id: "parent", label: "Papa ou maman", cats: ["phones", "wearables", "audio"], prio: ["battery", "value"] },
+  { id: "pro", label: "Professionnel", cats: ["laptops", "audio", "wearables"], prio: ["work", "battery"] },
 ] as const;
 
 export const OCCASIONS = ["Anniversaire", "Fête des mères / pères", "Diplôme", "Saint-Valentin", "Fêtes de fin d'année", "Juste pour dire merci"];

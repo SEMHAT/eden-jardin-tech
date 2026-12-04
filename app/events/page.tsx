@@ -1,3 +1,5 @@
 import EventsClient from "./EventsClient";
-export const metadata = { title: "Eden Events", description: "Nuit du shopping, ateliers, dîners gala et meetups des entrepreneurs tech à Lomé." };
-export default function Page() { return <EventsClient />; }
+import { getEvents } from "@/lib/data";
+export const revalidate = 60;
+export const metadata = { title: "Eden Events", description: "Nuit du shopping tech, ateliers, dîners gala et rencontres des entrepreneurs tech à Lomé." };
+export default async function Page() { return <EventsClient events={await getEvents()} />; }

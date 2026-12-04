@@ -1,4 +1,4 @@
-import { PRODUCTS, Product, Category, fcfa } from "./catalog";
+import { Product, Category, fcfa } from "./catalog";
 
 export type Priority = "photo" | "gaming" | "battery" | "work" | "value";
 
@@ -25,7 +25,7 @@ const LABEL: Record<Priority, string> = {
   value: "le rapport qualité-prix",
 };
 
-export function recommend(input: FinderInput, pool: Product[] = PRODUCTS): Recommendation[] {
+export function recommend(input: FinderInput, pool: Product[]): Recommendation[] {
   const weights = [3, 2, 1.2, 0.8, 0.5];
   const candidates = pool.filter((p) => p.category === input.category);
   const scored = candidates.map((p) => {
